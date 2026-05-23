@@ -1,0 +1,64 @@
+import tkinter as tk 
+from tkinter import scrolledtext
+
+ventana = tk.Tk()
+ventana.title("Nozomi - Asistente")
+ventana.geometry("420x600")
+ventana.config(background="#000000")
+
+title_label = tk.Label(ventana, text="Nozomi", font=("Arial", 16, "bold"), bg="#000000", fg="#89b4fa")
+title_label.pack(pady=5)
+
+chat_fame = tk.Frame(ventana, bg="#1e1e2e")
+chat_fame.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
+
+scrollabar = tk.Scrollbar(chat_fame)
+# Eliminé el pack inicial que tenías aquí para que el pack_forget() del inicio funcione correctamente y no se quede fija
+scrollabar.pack_forget()
+
+chat_area = tk.Text(
+    chat_fame,
+    wrap=tk.WORD,
+    bg="#000000",
+    fg="#ffffff", # Cambiado a blanco para que se note el texto sobre el fondo negro (estaba en #000000)
+    font=("Arial", 11),
+    yscrollcommand=scrollabar.set,
+    borderwidth=0, # Corregido: era borderwidth, no bordewidth
+    highlightthickness=0
+)
+chat_area.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
+chat_area.config(state=tk.DISABLED)
+
+# Configuramos el scrollbar para que controle el movimiento del chat_area
+scrollabar.config(command=chat_area.yview)
+
+def show_scroll(event):
+    scrollabar.pack(side=tk.RIGHT, fill=tk.Y)
+
+def hide_scroll(event):
+    scrollabar.pack_forget()
+
+# Corregido: Los eventos llevan < > completos. Era "<Enter>" y "<Leave>"
+chat_area.bind("<Enter>", show_scroll)
+chat_area.bind("<Leave>", hide_scroll)
+
+entry = tk.Entry(ventana, font=("Arial", 12))
+entry.pack(padx=10, pady=5, fill=tk.X)
+
+def send_message():
+    msg = entry.get()
+    if msg.strip() == "":
+        return
+    
+    chat_area.config(state=tk.NORMAL)
+    chat_area.insert(tk.END, "Tu: " + msg + "\n")
+    chat_area.insert(tk.END, "Yui: estoy procesando...\n\n")
+    chat_area.config(state=tk.DISABLED) # Corregido: era state, no sate
+    
+    entry.delete(0, tk.END)
+    chat_area.see(tk.END)
+    
+btn = tk.Button(ventana, text="Enviar", command=send_message)
+btn.pack(pady=5)
+
+ventana.mainloop()
